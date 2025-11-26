@@ -1,27 +1,24 @@
 const std = @import("std");
-const pascal_zig = @import("pascal_zig");
 
 pub fn main() !void {
-    // Prints to stderr, ignoring potential errors.
-    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
-    try pascal_zig.bufferedPrint();
+    const n = 16;
+    var row: [n + 1]u64 = undefined;
+    nthPascalRow(n, &row);
+    std.debug.print("Row {} of Pascal's Triangle: {any}", .{ n, row });
 }
 
-test "simple test" {
-    const gpa = std.testing.allocator;
-    var list: std.ArrayList(i32) = .empty;
-    defer list.deinit(gpa); // Try commenting this out and see if zig detects the memory leak!
-    try list.append(gpa, 42);
-    try std.testing.expectEqual(@as(i32, 42), list.pop());
-}
+// This isn't how I would implement this function if left to my own devices,
+// but I needed a version that would run in Godbolt.
+export fn nthPascalRow(n: usize, row: [*]u64) void {
+    row[0] = 1;
 
-test "fuzz example" {
-    const Context = struct {
-        fn testOne(context: @This(), input: []const u8) anyerror!void {
-            _ = context;
-            // Try passing `--fuzz` to `zig build test` and see if it manages to fail this test case!
-            try std.testing.expect(!std.mem.eql(u8, "canyoufindme", input));
+    var i: usize = 1;
+    while (i <= n) : (i += 1) {
+        var j: usize = i;
+        while (j >= 1) : (j -= 1) {
+            row[j] += row[j - 1];
         }
-    };
-    try std.testing.fuzz(Context{}, Context.testOne, .{});
+
+        row[i] = 1;
+    }
 }
